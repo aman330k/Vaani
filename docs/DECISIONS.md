@@ -61,3 +61,13 @@ Add a new entry whenever a non-obvious choice is made.
 | Hotkey | Hold `Right ⌥` |
 | Lenses | Plain, Email, Slack, Bullets, Commit message, Translate(lang) |
 | Packaging | Run from source in V1 |
+
+## D15. `RawInputStream` + stdlib `wave` (no numpy)
+- **Why:** raw int16 bytes go straight into a WAV with the standard library, so no heavy numpy dependency (D12). Capture is 16 kHz mono, Whisper's native format.
+
+## D16. Hotkey logic split from the OS listener
+- **Why:** `HoldDetector` is pure logic (ignores key-repeat, pairs press/release) so it is unit-tested; the thin `pynput` wiring is the only untestable part, and is checked manually.
+- **Say:** "Isolated the I/O edge so the logic is testable."
+
+## D17. Clips under 0.3 s are discarded
+- **Why:** accidental taps would waste an API call and paste junk.

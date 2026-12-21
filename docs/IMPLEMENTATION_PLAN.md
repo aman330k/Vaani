@@ -5,7 +5,7 @@ Each milestone runs end to end and is its own branch/commit set.
 | # | Milestone | Done when | Status |
 |---|---|---|---|
 | M1 | CLI pipeline: wav file → transcribe → Lens cleanup → print | `python -m vaani sample.wav` works; unit tests green | done (17 tests, mocked HTTP; live Groq call not yet tried) |
-| M2 | Mic recording + global hotkey (hold Right ⌥) | Hold key, speak, release → WAV in memory | todo |
+| M2 | Mic recording + global hotkey (hold Right ⌥) | Hold key, speak, release → WAV in memory | code + unit tests done; manual mic/hotkey test pending |
 | M3 | Paste at cursor + clipboard restore | Text lands in TextEdit/Slack/browser | todo |
 | M4 | Menu-bar app + floating pill + state machine | Icon/pill reflect states | todo |
 | M5 | Settings window, Keychain key, Lens picker/custom | Key never on disk; Lens switch works | todo |

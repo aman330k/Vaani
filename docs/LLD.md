@@ -11,7 +11,10 @@ vaani/
     groq.py          Groq implementations (httpx)
   pipeline.py        wav bytes -> Result(raw, final, warning)
   cli.py             `python -m vaani file.wav --lens email`
-  (later) audio.py, hotkey.py, paste.py, controller.py, ui/, storage/
+  audio.py           Recorder: mic -> WAV bytes in RAM (M2)
+  hotkey.py          HoldDetector (pure) + pynput listener (M2)
+  live.py            demo: hold Right Option, speak, release (M2)
+  (later) paste.py, controller.py, ui/, storage/
 tests/               pytest, fakes + mocked HTTP
 ```
 
