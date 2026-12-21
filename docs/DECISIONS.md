@@ -1,0 +1,63 @@
+# Vaani — Decisions (the "why" log)
+
+Short on purpose. Each entry: **Decision → Why → Rejected → Interview line.**
+Add a new entry whenever a non-obvious choice is made.
+
+## D1. Python, not Java
+- **Why:** macOS needs global hotkeys, mic capture, paste-into-any-app. Python has ready libraries (`pynput`, `sounddevice`, `pyobjc`); Java has weak macOS integration. Also the author's strong language.
+- **Rejected:** Java (poor macOS APIs), Swift (best native, but a new language + steeper start), Electron (heavy for a menu-bar tool).
+- **Say:** "Picked the language by platform fit, not habit."
+
+## D2. Groq free tier for speech + cleanup
+- **Why:** free, very fast Whisper and Llama models, one API key for both steps. (Not xAI Grok — that has no free API.)
+- **Rejected:** OpenAI (paid), local Whisper (free but slower, heavy install; kept as future provider).
+- **Say:** "Designed around a free tier; providers sit behind interfaces so they can be swapped."
+
+## D3. Providers behind interfaces (`Transcriber`, `Formatter`)
+- **Why:** swap Groq for local Whisper or another API without touching the pipeline; lets tests use fakes so no network is needed.
+- **Say:** "Dependency inversion, used for testability and vendor independence."
+
+## D4. Two-step pipeline: transcribe, then LLM cleanup
+- **Why:** Whisper gives raw text; the LLM adds punctuation, removes fillers, applies the Lens style. Separate steps = independent failure handling.
+- **Fallback:** if cleanup fails, paste the raw transcript. A dictation should never be lost.
+
+## D5. Lenses = prompt presets
+- **Why:** one mechanism gives many output styles (Email, Slack, Bullets…). User-extensible by adding a name + instruction. Our own twist on "modes".
+- **Say:** "Prompt-as-config: new behaviour without code changes."
+
+## D6. Audio only in RAM, never on disk
+- **Why:** privacy. Voice is sensitive; nothing to leak or clean up.
+
+## D7. API key in macOS Keychain
+- **Why:** plaintext keys leak via repos, backups, logs. Keychain is the OS-native secret store. (M1 CLI reads env var `GROQ_API_KEY` as a stepping stone.)
+
+## D8. Transcripts are untrusted input (prompt-injection defence)
+- **Why:** someone could say "ignore previous instructions…". The system prompt tells the model the text is data, and output is only ever pasted as text, never executed.
+- **Say:** "Treated LLM input as untrusted, like user input in a web app."
+
+## D9. Paste via ⌘V with clipboard save/restore
+- **Why:** works in nearly every app, unlike per-app APIs. Restoring the clipboard avoids clobbering what the user copied.
+- **Trade-off:** needs Accessibility permission; if missing, text is left on clipboard + notification.
+
+## D10. One dictation at a time (V1)
+- **Why:** a simple state machine is easy to reason about and test. Queueing is a V2 feature.
+
+## D11. Run from source in V1, package `.app` later
+- **Why:** packaging (py2app, signing) is a time sink with no learning value for the core idea.
+
+## D12. Minimal dependencies
+- **Why:** each dependency is a risk. Using stdlib (`sqlite3`, `json`, `dataclasses`, `argparse`) wherever possible. Third party only where justified: `httpx` (multipart + timeouts), later `sounddevice`, `pynput`, `rumps`, `pyobjc`, `keyring`.
+
+## D13. Tests never call live APIs
+- **Why:** deterministic, free, no data leaks. HTTP is mocked with `httpx.MockTransport`; pipeline uses fake providers.
+
+## D14. Process: docs first, small milestones, branch + commit per step
+- **Why:** each milestone runs end to end. `main` only changes via reviewed branches.
+
+## Resolved assumptions (were open questions)
+| Question | Answer |
+|---|---|
+| Name | Vaani (working name, easy to rename) |
+| Hotkey | Hold `Right ⌥` |
+| Lenses | Plain, Email, Slack, Bullets, Commit message, Translate(lang) |
+| Packaging | Run from source in V1 |
