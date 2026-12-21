@@ -16,3 +16,11 @@ class ProviderError(VaaniError):
 
 class NoSpeechError(VaaniError):
     """Transcription came back empty."""
+
+
+class PasteBlockedError(VaaniError):
+    """Could not send ⌘V (Accessibility missing). Text is left on the clipboard."""
+
+
+class KeyStoreError(VaaniError):
+    """Keychain read/write failed."""

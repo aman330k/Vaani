@@ -23,6 +23,10 @@ class Pipeline:
         raw = self._transcriber.transcribe(wav).strip()
         if not raw:
             raise NoSpeechError("No speech detected")
+        return self.reformat(raw, lens)
+
+    def reformat(self, raw: str, lens: Lens) -> Result:
+        """Cleanup step alone. Also used to re-run a saved transcript with another Lens."""
         try:
             final = self._formatter.format(raw, lens) or raw
         except VaaniError as exc:

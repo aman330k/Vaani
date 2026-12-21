@@ -73,3 +73,22 @@ def test_encode_wav_roundtrip_length():
     pcm = b"\x00\x00" * 100
     with wave.open(io.BytesIO(encode_wav(pcm, RATE))) as f:
         assert f.getnframes() == 100
+
+
+def test_level_tracks_loudness_and_resets_on_stop():
+    from array import array
+
+    recorder, holder = make_recorder()
+    recorder.start()
+    loud = array("h", [20000, -20000] * 800).tobytes()
+    holder["callback"](loud, None, None, None)
+    assert recorder.level > 0.9
+    recorder.stop()
+    assert recorder.level == 0.0
+
+
+def test_silence_has_zero_level():
+    recorder, holder = make_recorder()
+    recorder.start()
+    holder["callback"](b"\x00\x00" * 800, None, None, None)
+    assert recorder.level == 0.0

@@ -14,7 +14,13 @@ vaani/
   audio.py           Recorder: mic -> WAV bytes in RAM (M2)
   hotkey.py          HoldDetector (pure) + pynput listener (M2)
   live.py            demo: hold Right Option, speak, release (M2)
-  (later) paste.py, controller.py, ui/, storage/
+  paste.py           PasteService: save clipboard, set, send ⌘V, restore (M3)
+  macos.py           PyObjC adapters: pasteboard, key events, permission checks (M3/M7)
+  controller.py      State machine: IDLE/RECORDING/PROCESSING (M4)
+  app.py, pill.py    Menu-bar app + floating pill, event-queue pump (M4)
+  apikey.py          Groq key in macOS Keychain (M5)
+  settings.py        JSON settings, validated, atomic save (M5)
+  history.py         SQLite history, capped, mode 600 (M6)
 tests/               pytest, fakes + mocked HTTP
 ```
 
@@ -58,8 +64,8 @@ class Result: raw: str; final: str; warning: str | None
 | `pytest` fixtures/asserts | tests | Plain functions + `assert` |
 | venv + `pyproject.toml` | root | Isolated deps; one file for metadata |
 
-## Later modules (designed at their milestone)
-audio (sounddevice, RAM WAV), hotkey (pynput), paste (Quartz + NSPasteboard), controller (state machine from HLD §4), menu-bar/pill UI, Keychain, SQLite history.
+## Flow in the app
+hotkey thread → `Controller.on_hold_*` → worker thread runs pipeline → paste → state events → queue → main-thread timer updates menu icon and pill.
 
 ## Test plan
 - Unit: lens lookup, pipeline happy path, formatter-fallback, empty speech, Groq provider status→error mapping, retry behaviour, request shape (headers/body) via MockTransport.

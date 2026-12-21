@@ -26,14 +26,22 @@ class HoldDetector:
             self._on_end()
 
 
-def listen(on_hold_start: Callable[[], None], on_hold_end: Callable[[], None]):
-    """Start a global listener for Right Option. Returns the running pynput listener.
+HOTKEY_CHOICES = {
+    "right_option": "alt_r",
+    "right_command": "cmd_r",
+    "right_control": "ctrl_r",
+}
+
+
+def listen(on_hold_start: Callable[[], None], on_hold_end: Callable[[], None], key_name: str = "right_option"):
+    """Start a global listener for the chosen key. Returns the running pynput listener.
 
     Needs macOS Input Monitoring permission for the host app (e.g. Terminal).
     """
     from pynput import keyboard  # lazy: importing may touch macOS APIs
 
-    detector = HoldDetector(keyboard.Key.alt_r, on_hold_start, on_hold_end)
+    key = getattr(keyboard.Key, HOTKEY_CHOICES[key_name])
+    detector = HoldDetector(key, on_hold_start, on_hold_end)
     listener = keyboard.Listener(on_press=detector.press, on_release=detector.release)
     listener.start()
     return listener

@@ -21,9 +21,20 @@ BUILTIN_LENSES: dict[str, Lens] = {
 }
 
 
-def get_lens(name: str) -> Lens:
-    """Case-insensitive lookup. 'translate:<language>' builds a Lens on the fly."""
+def lens_names(custom: dict[str, str] | None = None) -> list[str]:
+    """Built-in names, custom names, and the translate pattern, for menus and errors."""
+    return [*BUILTIN_LENSES, *(custom or {}), "translate:<language>"]
+
+
+def get_lens(name: str, custom: dict[str, str] | None = None) -> Lens:
+    """Case-insensitive lookup. 'translate:<language>' builds a Lens on the fly.
+
+    `custom` maps user-defined lens names to instructions (from settings).
+    """
     key = name.strip().lower()
+    for custom_name, instruction in (custom or {}).items():
+        if custom_name.strip().lower() == key:
+            return Lens(key, instruction)
     if key.startswith("translate:"):
         language = key.split(":", 1)[1].strip()
         if not language:
@@ -31,5 +42,4 @@ def get_lens(name: str) -> Lens:
         return Lens(key, f"Translate the text into {language}. Output only the translation.")
     if key in BUILTIN_LENSES:
         return BUILTIN_LENSES[key]
-    valid = ", ".join([*BUILTIN_LENSES, "translate:<language>"])
-    raise ValueError(f"Unknown lens '{name}'. Valid: {valid}")
+    raise ValueError(f"Unknown lens '{name}'. Valid: {', '.join(lens_names(custom))}")

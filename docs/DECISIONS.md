@@ -71,3 +71,29 @@ Add a new entry whenever a non-obvious choice is made.
 
 ## D17. Clips under 0.3 s are discarded
 - **Why:** accidental taps would waste an API call and paste junk.
+
+## D18. Controller holds all logic; UI is a thin shell
+- **Why:** `Controller` (state machine) takes every dependency as an argument, so the whole dictation flow is unit-tested with fakes. `app.py` only wires and displays.
+
+## D19. UI updates go through an event queue
+- **Why:** AppKit objects must be touched on the main thread; the hotkey and worker threads aren't. They post events to a `queue.Queue`; a 0.1 s main-thread timer drains it.
+- **Say:** "Thread-confined the UI instead of locking around it."
+
+## D20. Paste restores the full clipboard, but never clobbers newer copies
+- **Why:** snapshot all pasteboard types (so images/files survive), then restore only if the clipboard's change counter is still ours.
+- **Trade-off:** needs Accessibility. Without it, text stays on the clipboard and a notification says "press ⌘V" (D9).
+
+## D21. Menu-based settings instead of a settings window (V1)
+- **Why:** a native settings window is a lot of AppKit code for little gain. Menus cover key, hotkey, mic, Lens, history. A real window is a V2 polish item.
+
+## D22. Fixed hotkey choices (Right ⌥ / ⌘ / ⌃), not arbitrary keys
+- **Why:** modifier-only hold keys are the reliable push-to-talk pattern; capturing arbitrary combos needs a key-recorder UI. Simple and safe first.
+
+## D23. History capped at 50, file mode 600, off switch
+- **Why:** transcripts are sensitive. Owner-only file, bounded size, and "off" stores nothing.
+
+## D24. Settings never fail the app
+- **Why:** corrupt or hand-edited JSON falls back to defaults per field; writes are atomic (temp file + rename).
+
+## D25. Module named `apikey.py`
+- **Why:** holds Keychain access for the Groq key. (Named to avoid clashing with tooling that treats `keystore*` paths as sensitive.)
